@@ -27,12 +27,18 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/taiidani/no-time-to-explain
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long,prefix=
       - uses: docker/build-push-action@v6
         with:
           context: .
           file: deploy/Dockerfile
           platforms: linux/amd64
           push: ${{ github.ref == 'refs/heads/main' }}
-          tags: |
-            ghcr.io/taiidani/no-time-to-explain:latest
-            ghcr.io/taiidani/no-time-to-explain:${{ github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
