@@ -10,7 +10,7 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5.6.0
+      - uses: jdx/mise-action@v5.6.2
       # Tests, lint, sqlc generation and the static binary, all via mise.
       # Pinned to the Incus host's platform for the image below.
       - run: mise run build
