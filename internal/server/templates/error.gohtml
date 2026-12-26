@@ -1,9 +1,27 @@
 {{ template "header.gohtml" . }}
 
-<article class="blur">
-    <h2>{{ if .Title }}{{ .Title }}{{ else }}Error{{ end }}</h2>
+<section class="centered-shell">
+    <wa-card class="glass-card centered-card">
+        <div slot="header" class="card-header">
+            <h1 class="card-header__title">
+                <wa-icon name="triangle-exclamation"></wa-icon>
+                <span>{{ if .Title }}{{ .Title }}{{ else }}Error{{ end }}</span>
+            </h1>
+        </div>
 
-    <code>{{ .Message }}</code>
-</article>
+        <wa-callout variant="danger">
+            <wa-icon slot="icon" name="triangle-exclamation"></wa-icon>
+            <strong>Something went wrong</strong>
+            <code class="error-details">{{ .Message }}</code>
+        </wa-callout>
+
+        <div slot="footer">
+            <wa-button href="/" appearance="outlined">
+                <wa-icon slot="start" name="house"></wa-icon>
+                Return Home
+            </wa-button>
+        </div>
+    </wa-card>
+</section>
 
 {{ template "footer.gohtml" . }}

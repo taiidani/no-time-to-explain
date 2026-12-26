@@ -1,17 +1,18 @@
-{{ template "header.gohtml" .}}
+{{ template "header.gohtml" . }}
 
-<h1>Login</h1>
+<section class="centered-shell">
+    <wa-card class="glass-card centered-card">
+        <div class="login-brand">
+            <img class="brand__icon login-brand__icon" src="/assets/icon.svg" alt="" />
+            <h1>No Time To Explain</h1>
+            <p>Sign in with your Discord account to administer the bot.</p>
+        </div>
 
-<section>
-    <article class="blur">
-        <p>Log into your Discord account for access to this site.</p>
-
-        <p>
-            <a href="/auth">
-                <img src="/assets/discord.jpg" style="height: 3rem" />
-            </a>
-        </p>
-    </article>
+        <wa-button class="discord-btn" href="/auth" size="large">
+            <wa-icon slot="start" name="discord" family="brands"></wa-icon>
+            Continue with Discord
+        </wa-button>
+    </wa-card>
 </section>
 
-{{ template "footer.gohtml" .}}
+{{ template "footer.gohtml" . }}

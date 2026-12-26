@@ -1,41 +1,60 @@
 {{ template "header.gohtml" . }}
 
-<article>
-    <header><h3>Discord Channels <span class="htmx-indicator" aria-busy="true" /></h3></header>
+<wa-card class="glass-card">
+    <div slot="header" class="card-header">
+        <h1 class="card-header__title">
+            <wa-icon name="comments"></wa-icon>
+            <span>Discord Channels</span>
+        </h1>
+        <wa-badge variant="neutral" pill>{{ len .Channels }} channels</wa-badge>
+    </div>
 
-    <p>This page can be used to examine the current channels available to the bot and their Guild &amp; Channel IDs.</p>
+    <p class="card-description">
+        Channels currently visible to the bot along with their Guild and Channel IDs.
+    </p>
 
-    <table id="channels">
-        <thead>
-            <tr>
-                <th>Guild ID</th>
-                <th>ID</th>
-                <th>Name</th>
-            </tr>
-        </thead>
-        <tbody>
-    {{ range .Channels }}
-        <tr hx-vals='{"id": "{{.ID}}"}'>
-            <td><code>{{.GuildID}}</code></td>
-            <td><code>{{.ID}}</code></td>
-            <td>
-                <i title="Type {{.Type}}">
-                    {{- if eq .Type 4}}folder
-                    {{- else if eq .Type 0}}text_ad
-                    {{- else if eq .Type 2}}forum
-                    {{- else}}not_listed_location
-                    {{- end}}
-                </i>
-                <a href="https://discord.com/channels/{{.GuildID}}/{{.ID}}">#{{.Name}}</a>
-            </td>
-        </tr>
-    {{ else }}
-        <tr>
-            <td colspan="3">No channels. Are we connected to a server?</td>
-        </tr>
-    {{ end }}
-        </tbody>
-    </table>
-</article>
+    <div class="table-wrap">
+        <table id="channels" class="data-table">
+            <thead>
+                <tr>
+                    <th>Guild ID</th>
+                    <th>Channel ID</th>
+                    <th>Name</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ range .Channels }}
+                    <tr>
+                        <td>
+                            <span class="id-cell">
+                                <code>{{ .GuildID }}</code>
+                                <wa-copy-button value="{{ .GuildID }}" copy-label="Copy Guild ID"></wa-copy-button>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="id-cell">
+                                <code>{{ .ID }}</code>
+                                <wa-copy-button value="{{ .ID }}" copy-label="Copy Channel ID"></wa-copy-button>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="channel-cell">
+                                <wa-icon
+                                    title="Type {{ .Type }}"
+                                    name="{{- if eq .Type 4 -}}folder{{- else if eq .Type 0 -}}hashtag{{- else if eq .Type 2 -}}volume-high{{- else -}}circle-question{{- end -}}"
+                                ></wa-icon>
+                                <a href="https://discord.com/channels/{{ .GuildID }}/{{ .ID }}" target="_blank" rel="noopener noreferrer">#{{ .Name }}</a>
+                            </span>
+                        </td>
+                    </tr>
+                {{ else }}
+                    <tr>
+                        <td colspan="3" class="empty-state">No channels found. Is the bot connected to a server?</td>
+                    </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+</wa-card>
 
 {{ template "footer.gohtml" . }}
