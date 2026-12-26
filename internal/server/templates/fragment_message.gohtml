@@ -1,19 +1,34 @@
-<p><small>Define a new message by providing a "Trigger" that the bot will look for alongside a "Response" that the bot will reply with. Triggers are defined using regular expressions. See <a href="https://regex101.com/">https://regex101.com/</a> for a good example of how this can be used.</small></p>
+<p class="card-description">
+    Triggers are regular expressions. See
+    <a href="https://regex101.com/" target="_blank" rel="noopener noreferrer">regex101.com</a>
+    for examples.
+</p>
 
-<input name="id" type="hidden" value="{{.ID}}" />
+<input name="id" type="hidden" value="{{ .ID }}" />
 
-<div class="field border">
-    <label class="checkbox"><input type="checkbox" name="enabled" value="enabled" {{ if .Enabled}}checked{{end}} /> <span>Enabled</span></label>
-<div>
-<div class="field label border">
-    <input type="text" name="sender" placeholder="Sender (username)" value="{{.Sender}}" />
-    <label>Sender (username)</label>
-</div>
-<div class="field label border">
-    <input type="text" name="trigger" placeholder="Trigger" minlength="4" required value="{{.Trigger}}" />
-    <label>Trigger</label>
-</div>
-<div class="field label border">
-    <input type="text" name="response" placeholder="Response" minlength="4" required value="{{.Response}}" />
-    <label>Response</label>
-</div>
+<wa-switch name="enabled" value="enabled" {{ if .Enabled }}checked{{ end }}>Enabled</wa-switch>
+
+<wa-input
+    name="sender"
+    label="Sender (optional)"
+    placeholder="Discord username"
+    value="{{ .Sender }}"
+></wa-input>
+
+<wa-input
+    name="trigger"
+    label="Trigger (regex)"
+    placeholder="Trigger"
+    minlength="4"
+    required
+    value="{{ .Trigger }}"
+></wa-input>
+
+<wa-input
+    name="response"
+    label="Response"
+    placeholder="Response"
+    minlength="4"
+    required
+    value="{{ .Response }}"
+></wa-input>

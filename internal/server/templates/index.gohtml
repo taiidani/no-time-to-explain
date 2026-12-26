@@ -1,188 +1,238 @@
 {{ template "header.gohtml" . }}
 
-<article class="border">
-    <p>Hello! This page is for administering the No Time To Explain bot. You can configure its settings, which will affect all servers that it is connected to. Have fun!</p>
-</article>
+<section class="hero-bar">
+    <div class="hero-bar__copy">
+        <h1>Bot Administration</h1>
+        <p>Configure triggers, Bluesky feeds, and ad-hoc announcements across connected Discord servers.</p>
+    </div>
+    <div class="hero-bar__stats">
+        <wa-badge variant="brand" pill>{{ len .MessageGroups }} triggers</wa-badge>
+        <wa-badge variant="neutral" pill>{{ len .Bluesky.Feeds }} feeds</wa-badge>
+        <wa-badge variant="neutral" pill>{{ len .Channels }} channels</wa-badge>
+    </div>
+</section>
 
-<article class="blur">
-    <header><h3>Messages <span class="htmx-indicator" aria-busy="true" /></h3></header>
+<wa-card class="glass-card">
+    <div slot="header" class="card-header">
+        <h2 class="card-header__title">
+            <wa-icon name="comments"></wa-icon>
+            <span>Messages</span>
+            <wa-spinner class="htmx-indicator"></wa-spinner>
+        </h2>
+        <wa-button variant="brand" size="small" data-open-dialog="addMessageDialog">
+            <wa-icon slot="start" name="plus"></wa-icon>
+            Add Message
+        </wa-button>
+    </div>
 
-    <p>Define a new message by providing a "Trigger" that the bot will look for alongside a "Response" that the bot will reply with. Triggers are defined using regular expressions. See <a href="https://regex101.com/">https://regex101.com/</a> for a good example of how this can be used.</p>
+    <p class="card-description">
+        Define triggers using regular expressions alongside the response the bot should reply with.
+        See <a href="https://regex101.com/" target="_blank" rel="noopener noreferrer">regex101.com</a> for regex testing.
+    </p>
 
-    <ul id="messages" class="list border" hx-indicator="closest article">
-    {{ range $key, $responses := .MessageGroups }}
-        <li>
-            <details>
-                <summary>
-                    <div class="row">
-                        <div class="max">
-                            <div>
-                                Trigger: <code>{{$key}}</code>
-                                {{ if gt (len $responses) 1 }}
-                                    <span class="small-text"> ({{ len $responses }} responses)</span>
-                                {{ end }}
+    <div id="messages" class="message-groups" hx-indicator="closest wa-card">
+        {{ range $key, $responses := .MessageGroups }}
+            <wa-details class="message-group" appearance="outlined">
+                <span slot="summary" class="message-group__summary">
+                    <code>{{ $key }}</code>
+                    {{ if gt (len $responses) 1 }}
+                        <wa-badge variant="neutral" pill>{{ len $responses }} responses</wa-badge>
+                    {{ end }}
+                </span>
+
+                <ul class="response-list">
+                    {{ range $responses }}
+                        <li class="response-row" hx-vals='{"id": "{{ .ID }}"}'>
+                            <span
+                                class="response-row__status {{ if .Enabled }}response-row__status--enabled{{ else }}response-row__status--disabled{{ end }}"
+                                title="{{ if .Enabled }}Enabled{{ else }}Disabled{{ end }}"
+                            >
+                                <wa-icon name="{{ if .Enabled }}bell{{ else }}bell-slash{{ end }}"></wa-icon>
+                            </span>
+
+                            <div class="response-row__body">{{ linkify .Response }}</div>
+
+                            {{ if .Sender }}
+                                <span class="response-row__meta">
+                                    <wa-tag size="small" pill>@{{ .Sender }}</wa-tag>
+                                </span>
+                            {{ end }}
+
+                            <div class="response-row__actions">
+                                <wa-button
+                                    appearance="outlined"
+                                    size="small"
+                                    aria-label="Edit message"
+                                    title="Edit"
+                                    hx-get="/message/{{ .ID }}"
+                                    hx-target="#editMessageForm"
+                                >
+                                    <wa-icon name="pen-to-square" label="Edit"></wa-icon>
+                                </wa-button>
+                                <wa-button
+                                    variant="danger"
+                                    appearance="outlined"
+                                    size="small"
+                                    aria-label="Delete message"
+                                    title="Delete"
+                                    hx-post="/message/delete"
+                                    hx-target="#messages"
+                                    hx-select="#messages"
+                                    hx-swap="outerHTML"
+                                    hx-confirm="Are you sure you want to delete this message?"
+                                >
+                                    <wa-icon name="trash" label="Delete"></wa-icon>
+                                </wa-button>
                             </div>
-                        </div>
-                        <i>expand_more</i>
-                    </div>
-                </summary>
-
-                <ul class="list">
-                {{ range $responses }}
-                    <li hx-vals='{"id": "{{.ID}}"}'>
-                        <i>{{ if .Enabled}}notifications{{else}}notifications_off{{end}}</i>
-                        <div class="max">{{ linkify .Response }}</div>
-                        {{if .Sender}}<em>Limit to @{{.Sender}}</em>{{end}}
-                        <button
-                            class="border small-round"
-                            hx-get="/message/{{.ID}}"
-                            hx-target="#editMessageForm"
-                        >
-                            <i>edit</i>
-                        </button>
-                        <button
-                            class="border small-round"
-                            hx-post="/message/delete"
-                            hx-target="#messages"
-                            hx-select="#messages"
-                            hx-swap="outerHTML"
-                            hx-confirm="Are you sure?"
-                        >
-                            <i>delete</i>
-                        </button>
-                    </li>
-                {{ end }}
+                        </li>
+                    {{ end }}
                 </ul>
-            </details>
-        </li>
-    {{ else }}
-        <li>
-            <p>No messages. Add one to get started!</p>
-        </li>
+            </wa-details>
+        {{ else }}
+            <p class="empty-state">No messages yet. Click <strong>Add Message</strong> to create one.</p>
+        {{ end }}
+    </div>
+</wa-card>
+
+<div class="dashboard-grid">
+    {{ with .Bluesky }}
+        <wa-card class="glass-card">
+            <div slot="header" class="card-header">
+                <h2 class="card-header__title">
+                    <wa-icon name="rss"></wa-icon>
+                    <span>Bluesky Feeds</span>
+                    <wa-spinner class="htmx-indicator"></wa-spinner>
+                </h2>
+            </div>
+
+            <p class="card-description">
+                Subscribe a Bluesky handle (without the leading <code>@</code>) to post updates into the feed channel.
+            </p>
+
+            <div class="table-wrap">
+                <table id="feeds" class="data-table" hx-indicator="closest wa-card">
+                    <thead>
+                        <tr>
+                            <th>Author</th>
+                            <th>Last Message</th>
+                            <th class="col-actions"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .Feeds }}
+                            <tr hx-vals='{"id": "{{ .ID }}"}'>
+                                <td>
+                                    <a href="{{ .URL }}" target="_blank" rel="noopener noreferrer">{{ .Author }}</a>
+                                </td>
+                                <td><code>{{ formatTime .LastMessage }}</code></td>
+                                <td class="col-actions">
+                                    <wa-button
+                                        variant="danger"
+                                        appearance="plain"
+                                        size="small"
+                                        aria-label="Delete feed"
+                                        title="Delete feed"
+                                        hx-post="/feed/delete"
+                                        hx-target="#feeds"
+                                        hx-select="#feeds"
+                                        hx-swap="outerHTML"
+                                        hx-confirm="Are you sure you want to delete this feed?"
+                                    >
+                                        <wa-icon name="trash" label="Delete"></wa-icon>
+                                    </wa-button>
+                                </td>
+                            </tr>
+                        {{ else }}
+                            <tr>
+                                <td colspan="3" class="empty-state">No feeds subscribed yet.</td>
+                            </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+
+            <div slot="footer">
+                <form class="inline-form" action="/feed/add" method="POST">
+                    <wa-input name="author" label="Bluesky handle" placeholder="example.bsky.social" required></wa-input>
+                    <wa-button id="addFeed" type="submit" variant="brand">
+                        <wa-icon slot="start" name="plus"></wa-icon>
+                        Add
+                    </wa-button>
+                </form>
+            </div>
+        </wa-card>
     {{ end }}
-    </ul>
 
-    <footer hx-indicator="closest article">
-        <form action="/message/add" method="post">
-            <div class="field border label">
-                <input type="text" name="sender" placeholder="Sender (username)" />
-                <label>Sender (username)</label>
-            </div>
-            <div class="field border label">
-                <input type="text" name="trigger" placeholder="Trigger" minlength="4" required />
-                <label>Trigger</label>
-            </div>
-            <div class="field border label">
-                <input type="text" name="response" placeholder="Response" minlength="4" required />
-                <label>Response</label>
-            </div>
-            <div class="field border">
-                <label class="checkbox"><input type="checkbox" name="enabled" value="enabled" checked /> <span>Enabled</span></label>
-            </div>
-
-            <button type="submit"><i>add</i> Add Message</button>
-        </form>
-    </footer>
-</article>
-
-{{with .Bluesky}}
-<article class="blur">
-    <header><h3>Bluesky Feeds <span class="htmx-indicator" aria-busy="true" /></h3></header>
-
-    <p>Add a new Bluesky feed to the server's feed channel. Must be a valid Bluesky handle, without the leading "@".</p>
-
-    <table id="feeds">
-        <thead>
-            <tr>
-                <th>Author</th>
-                <th>Last Message</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-    {{ range .Feeds }}
-        <tr hx-vals='{"id": "{{.ID}}"}'>
-            <td><a href="{{.URL}}">{{.Author}}</a></td>
-            <td><code>{{.LastMessage}}</code></td>
-            <td style="width: 1rem;">
-                <i
-                    hx-post="/feed/delete"
-                    hx-target="#feeds"
-                    hx-select="#feeds"
-                    hx-swap="outerHTML"
-                    hx-confirm="Are you sure?"
-                >delete</i>
-            </td>
-        </tr>
-    {{ else }}
-        <tr>
-            <td colspan="3">No feeds. Add one to get started!</td>
-        </tr>
-    {{ end }}
-        </tbody>
-    </table>
-
-    <footer>
-        <form action="/feed/add" method="POST">
-            <nav>
-                <div class="field border label max">
-                    <input type="text" name="author" placeholder="Author" />
-                    <label>Author</label>
-                </div>
-                <button id="addMessage"><i>add</i> Add</button>
-            </nav>
-        </form>
-    </footer>
-</article>
-{{end}}
-
-<article class="blur">
-    <header><h3>Ad Hoc <span class="htmx-indicator" aria-busy="true" /></h3></header>
-
-    <p>Send an ad-hoc message to the selected channel. Please be kind in what you send, it's coming from the bot!</p>
-
-    <form id="sendMessageForm" method="POST" action="/message/send">
-        <div class="field suffix border">
-            <select name="channel" required>
-                <option disabled>Select a Channel</option>
-                {{ range .Channels }}
-                    {{if eq .Type 0}}
-                    <option value="{{.ID}}">{{.GuildID}} -> #{{.Name}}</option>
-                    {{ end}}
-                            {{/* <a href="https://discord.com/channels/{{.GuildID}}/{{.ID}}">#{{.Name}}</a> */}}
-                {{ end }}
-            </select>
-            <i>arrow_drop_down</i>
+    <wa-card class="glass-card">
+        <div slot="header" class="card-header">
+            <h2 class="card-header__title">
+                <wa-icon name="paper-plane"></wa-icon>
+                <span>Ad Hoc Message</span>
+            </h2>
         </div>
 
-        <nav>
-            <div class="field label border max">
-                <input type="text" name="message" placeholder="Message (Be kind!)" minlength="2" required value="" />
-                <label>Message</label>
+        <p class="card-description">
+            Send a one-off message to a Discord channel as the bot. Please be kind!
+        </p>
+
+        <form id="sendMessageForm" class="stack-form" method="POST" action="/message/send">
+            <wa-select name="channel" label="Channel" placeholder="Select a channel" required>
+                {{ range .Channels }}
+                    {{ if eq .Type 0 }}
+                        <wa-option value="{{ .ID }}">#{{ .Name }} ({{ .GuildID }})</wa-option>
+                    {{ end }}
+                {{ end }}
+            </wa-select>
+
+            <wa-input
+                name="message"
+                label="Message"
+                placeholder="Write a message..."
+                minlength="2"
+                required
+            ></wa-input>
+
+            <div>
+                <wa-button type="submit" variant="brand">
+                    <wa-icon slot="start" name="paper-plane"></wa-icon>
+                    Send
+                </wa-button>
             </div>
-            <button class="primary" type="submit"><i>send</i> Send</button>
-        </nav>
+        </form>
+    </wa-card>
+</div>
+
+<wa-dialog id="addMessageDialog" label="Add Message" light-dismiss>
+    <form id="addMessageForm" class="stack-form" action="/message/add" method="POST">
+        <p class="card-description">
+            Provide a regex <strong>Trigger</strong> and a <strong>Response</strong>. Optionally restrict matching to a specific Discord username.
+        </p>
+
+        <wa-switch name="enabled" value="enabled" checked>Enabled</wa-switch>
+        <wa-input name="sender" label="Sender (optional)" placeholder="Discord username"></wa-input>
+        <wa-input name="trigger" label="Trigger (regex)" placeholder="e.g. ^hello\b" minlength="4" required></wa-input>
+        <wa-input name="response" label="Response" placeholder="Reply text or URL" minlength="4" required></wa-input>
     </form>
-</article>
 
-<dialog>
-    <h5>Edit Message</h5>
+    <div slot="footer">
+        <wa-button appearance="outlined" data-dialog="close">Cancel</wa-button>
+        <wa-button type="submit" variant="brand" form="addMessageForm">
+            <wa-icon slot="start" name="plus"></wa-icon>
+            Add Message
+        </wa-button>
+    </div>
+</wa-dialog>
 
-    <form id="editMessageForm" method="POST" action="/message/edit"></form>
+<wa-dialog id="editMessageDialog" label="Edit Message" light-dismiss>
+    <form id="editMessageForm" class="stack-form" method="POST" action="/message/edit"></form>
 
-    <nav class="right-align">
-      <button class="secondary" role="cancel"><i>cancel</i> Cancel</button>
-      <button form="editMessageForm"><i>save</i> Save</button>
-    </nav>
-</dialog>
-
-
-<dialog>
-    <h5>Send Message</h5>
-
-    <nav class="right-align no-space">
-        <button class="secondary" role="cancel">Cancel</button>
-    </nav>
-</dialog>
+    <div slot="footer">
+        <wa-button appearance="outlined" data-dialog="close">Cancel</wa-button>
+        <wa-button type="submit" variant="brand" form="editMessageForm">
+            <wa-icon slot="start" name="floppy-disk"></wa-icon>
+            Save
+        </wa-button>
+    </div>
+</wa-dialog>
 
 {{ template "footer.gohtml" . }}
