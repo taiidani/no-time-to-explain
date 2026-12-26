@@ -6,24 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>No Time To Explain</title>
     <link rel="icon" href="/assets/icon.svg" />
-    <script>
-        (function () {
-            const media = window.matchMedia("(prefers-color-scheme: dark)");
-            function applyTheme(mode) {
-                const isDark = mode === "dark" || (mode === "auto" && media.matches);
-                document.documentElement.classList.toggle("wa-dark", isDark);
-                document.documentElement.classList.toggle("wa-light", !isDark);
-            }
-            window.__ntteApplyTheme = applyTheme;
-            const saved = localStorage.getItem("ntte-theme") || "auto";
-            applyTheme(saved);
-            media.addEventListener("change", function () {
-                if ((localStorage.getItem("ntte-theme") || "auto") === "auto") {
-                    applyTheme("auto");
-                }
-            });
-        })();
-    </script>
+    <script src="/assets/theme.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@3.16.0/dist-cdn/styles/webawesome.css" />
     <script type="module" src="https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@3.16.0/dist-cdn/webawesome.loader.js"></script>
     <link rel="stylesheet" href="/assets/index.css" />
