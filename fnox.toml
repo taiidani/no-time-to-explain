@@ -1,0 +1,14 @@
+default_provider = "onepass"
+
+[providers.onepass]
+type = "1password"
+vault = "Development"
+
+[daemon]
+enabled = true
+idle_timeout = "8h"
+
+[secrets]
+DISCORD_TOKEN = { provider = "onepass", value = "taiidani-bot-testing discord/credential" }
+DISCORD_CLIENT_ID = { provider = "onepass", value = "taiidani-bot-testing discord/application id" }
+DISCORD_CLIENT_SECRET = { provider = "onepass", value = "taiidani-bot-testing discord/oauth2 client secret" }
