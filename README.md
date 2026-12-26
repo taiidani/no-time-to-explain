@@ -36,3 +36,9 @@ By default the application runs with a memory-backed persistence layer. If you n
 docker-compose up -d
 REDIS_ADDR=127.0.0.1:6379 go run main.go
 ```
+
+## Attribution
+
+* [Web Awesome](https://webawesome.com/) — Web Components UI library
+* [htmx](https://htmx.org/) — HTML-driven interactivity
+* [SVGBackgrounds.com](https://www.svgbackgrounds.com/set/free-svg-backgrounds-and-patterns/) — Free SVG backgrounds and patterns
