@@ -2,6 +2,7 @@ package server
 
 import (
 	"testing"
+	"time"
 )
 
 func Test_linkify(t *testing.T) {
@@ -57,6 +58,34 @@ func Test_linkify(t *testing.T) {
 			got := string(linkify(tt.text))
 			if got != tt.want {
 				t.Errorf("linkify(%q) = %q, want %q", tt.text, got, tt.want)
+			}
+		})
+	}
+}
+
+func Test_formatTime(t *testing.T) {
+	tests := []struct {
+		name string
+		t    time.Time
+		want string
+	}{
+		{
+			name: "zero time",
+			t:    time.Time{},
+			want: "",
+		},
+		{
+			name: "utc timestamp",
+			t:    time.Date(2026, 4, 15, 14, 30, 45, 0, time.UTC),
+			want: "2026-04-15 14:30 UTC",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := formatTime(tt.t)
+			if got != tt.want {
+				t.Errorf("formatTime(%v) = %q, want %q", tt.t, got, tt.want)
 			}
 		})
 	}

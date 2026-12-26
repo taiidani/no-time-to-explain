@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"time"
 
 	"github.com/bwmarrin/discordgo"
 	libauthz "github.com/taiidani/go-lib/authz"
@@ -91,7 +92,17 @@ func (s *Server) addRoutes(mux *http.ServeMux) {
 
 // templateFuncs are made available to every template rendered by renderHtml.
 var templateFuncs = template.FuncMap{
-	"linkify": linkify,
+	"linkify":    linkify,
+	"formatTime": formatTime,
+}
+
+// formatTime formats a timestamp for display in templates, returning an empty
+// string for zero values.
+func formatTime(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+	return t.Format("2006-01-02 15:04 MST")
 }
 
 // urlPattern matches bare URLs so they can be rendered as clickable links.
@@ -147,11 +158,14 @@ func renderHtml(writer http.ResponseWriter, code int, file string, data any) {
 }
 
 type baseBag struct {
-	Username string
+	Username    string
+	CurrentPath string
 }
 
 func (s *Server) newBag(r *http.Request) baseBag {
-	ret := baseBag{}
+	ret := baseBag{
+		CurrentPath: r.URL.Path,
+	}
 
 	if sess, ok := r.Context().Value(sessionKey).(authz.Session); ok {
 		ret.Username = sess.DiscordUser.Username
